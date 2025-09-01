@@ -4,29 +4,46 @@
   <meta charset="UTF-8">
   <title>Matrix Calculator</title>
   <style>
-    body { font-family: Arial, sans-serif; text-align: center; margin: 30px; }
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f0f0;
+    }
+    .container {
+      width: 600px;
+      height: 600px;
+      margin: auto;
+      background: white;
+      border-radius: 16px;
+      padding-left: 30px;
+    }
     input[type=number] { width: 60px; margin: 2px; text-align: center; }
     button { margin: 5px; padding: 8px 16px; border-radius: 8px; cursor: pointer; border-color: aliceblue; }
     .matrix { display: inline-block; margin: 15px; }
     #result { margin-top: 20px; font-weight: bold; white-space: pre-wrap; }
   </style>
+
 </head>
 <body>
-  <h1>🔢 Matrix Calculator</h1>
+  <div class="container">
+     <h1>🔢 Matrix Calculator</h1>
 
-  <p>Enter size of matrices:</p>
-  Rows: <input type="number" id="rows" value="2" min="1">
-  Cols: <input type="number" id="cols" value="2" min="1">
-  <button style="background-color: rgb(14, 201, 92); color: aliceblue;" onclick="generateMatrices()">Generate Matrices</button>
+      <p>Enter size of matrices:</p>
+      Rows: <input type="number" id="rows" value="2" min="1">
+      Cols: <input type="number" id="cols" value="2" min="1">
+      <button style="background-color: rgb(14, 201, 92); color: aliceblue;" onclick="generateMatrices()">Generate Matrices</button>
 
-  <div id="matrices"></div>
+      <div id="matrices"></div>
 
-  <button onclick="sendOp('add')">A + B</button>
-  <button onclick="sendOp('subtract')">A - B</button>
-  <button onclick="sendOp('multiply')">A × B</button>
-  <button style="background-color: rgb(233, 7, 7); color: aliceblue;" onclick="clearAll()">Clear</button>
+      <button onclick="sendOp('add')">A + B</button>
+      <button onclick="sendOp('subtract')">A - B</button>
+      <button onclick="sendOp('multiply')">A × B</button>
+      <button onclick="sendOp('transposeA')">TransposeA</button>
+      <button onclick="sendOp('inverse')">Inverse(A)</button>
+      <button style="background-color: rgb(233, 7, 7); color: aliceblue;" onclick="clearAll()">Clear</button>
 
-  <div id="result"></div>
+      <div id="result"></div>
+ 
+  </div>
 
   <script>
     function generateMatrices() {
@@ -78,7 +95,7 @@
       if (data.error) {
         document.getElementById("result").innerText = "❌ Error: " + data.error;
       } else {
-        let html = "<h3>✅ Result:</h3><table border='1' style='margin:auto'>";
+        let html = "<h3>✅ Result:</h3><table border='2' style='margin:auto'>";
         data.result.forEach(row => {
           html += "<tr>" + row.map(v => `<td>${v}</td>`).join("") + "</tr>";
         });
