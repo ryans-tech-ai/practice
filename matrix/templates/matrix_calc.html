@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Matrix Calculator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f0f0;
+    }
+    .container {
+      width: 600px;
+      height: 600px;
+      margin: auto;
+      background: white;
+      border-radius: 16px;
+      padding-left: 30px;
+    }
+    input[type=number] { width: 60px; margin: 2px; text-align: center; }
+    button { margin: 5px; padding: 8px 16px; border-radius: 8px; cursor: pointer; border-color: aliceblue; }
+    .matrix { display: inline-block; margin: 15px; }
+    #result { margin-top: 20px; font-weight: bold; white-space: pre-wrap; }
+  </style>
+
+</head>
+<body>
+  <div class="container">
+     <h1>🔢 Matrix Calculator</h1>
+
+      <p>Enter size of matrices:</p>
+      Rows: <input type="number" id="rows" value="2" min="1">
+      Cols: <input type="number" id="cols" value="2" min="1">
+      <button style="background-color: rgb(14, 201, 92); color: aliceblue;" onclick="generateMatrices()">Generate Matrices</button>
+
+      <div id="matrices"></div>
+
+      <button onclick="sendOp('add')">A + B</button>
+      <button onclick="sendOp('subtract')">A - B</button>
+      <button onclick="sendOp('multiply')">A × B</button>
+      <button onclick="sendOp('transposeA')">TransposeA</button>
+      <button onclick="sendOp('inverse')">Inverse(A)</button>
+      <button style="background-color: rgb(233, 7, 7); color: aliceblue;" onclick="clearAll()">Clear</button>
+
+      <div id="result"></div>
+ 
+  </div>
+
+  <script>
+    function generateMatrices() {
+      const rows = parseInt(document.getElementById("rows").value);
+      const cols = parseInt(document.getElementById("cols").value);
+      const container = document.getElementById("matrices");
+      container.innerHTML = "";
+
+      ["A", "B"].forEach(name => {
+        const div = document.createElement("div");
+        div.className = "matrix";
+        div.innerHTML = `<h3>Matrix ${name}</h3>`;
+        for (let i = 0; i < rows; i++) {
+          for (let j = 0; j < cols; j++) {
+            div.innerHTML += `<input type="number" id="m${name}_${i}_${j}" value="0">`;
+          }
+          div.innerHTML += "<br>";
+        }
+        container.appendChild(div);
+      });
+    }
+
+    function collectMatrix(name, rows, cols) {
+      const matrix = [];
+      for (let i = 0; i < rows; i++) {
+        const row = [];
+        for (let j = 0; j < cols; j++) {
+          row.push(Number(document.getElementById(`m${name}_${i}_${j}`).value));
+        }
+        matrix.push(row);
+      }
+      return matrix;
+    }
+
+    async function sendOp(op) {
+      const rows = parseInt(document.getElementById("rows").value);
+      const cols = parseInt(document.getElementById("cols").value);
+
+      const matrixA = collectMatrix("A", rows, cols);
+      const matrixB = collectMatrix("B", rows, cols);
+
+      const res = await fetch("http://127.0.0.1:5000/calculate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ matrixA, matrixB, operation: op })
+      });
+
+      const data = await res.json();
+      if (data.error) {
+        document.getElementById("result").innerText = "❌ Error: " + data.error;
+      } else {
+        let html = "<h3>✅ Result:</h3><table border='2' style='margin:auto'>";
+        data.result.forEach(row => {
+          html += "<tr>" + row.map(v => `<td>${v}</td>`).join("") + "</tr>";
+        });
+        html += "</table>";
+        document.getElementById("result").innerHTML = html;
+      }
+    }
+
+    function clearAll() {
+      document.getElementById("matrices").innerHTML = "";
+  document.getElementById("result").innerHTML = "";
+  document.getElementById("rows").value = 2;
+  document.getElementById("cols").value = 2;
+}
+
+  </script>
+</body>
+</html>
